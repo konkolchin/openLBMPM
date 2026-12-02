@@ -9,8 +9,8 @@ import numpy as np
 import scipy as sp
 
 def defineGeometry(xDomain, yDomain):
-    tmpVoid = np.ones([yDomain, xDomain], dtype = np.bool)
-    tmpSolid = np.zeros([yDomain, xDomain], dtype = np.bool)
+    tmpVoid = np.ones([yDomain, xDomain], dtype = np.bool_)
+    tmpSolid = np.zeros([yDomain, xDomain], dtype = np.bool_)
 #    tmpVoid[0, :] = 0; tmpVoid[-1, :] = 0
 #    tmpSolid[0, :] = 1; tmpSolid[-1, :] = 1
 #    tmpVoid[:, 0] = 0; tmpVoid[:, -1] = 0

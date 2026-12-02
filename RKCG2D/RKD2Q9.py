@@ -15,7 +15,12 @@ import scipy.ndimage as sciimage
 import matplotlib.pyplot as plt
 
 import tables as tb
-from numba import autojit, jit, cuda
+import os as _lbmpm_os, sys as _lbmpm_sys
+_lbmpm_root = _lbmpm_os.path.abspath(_lbmpm_os.path.join(_lbmpm_os.path.dirname(__file__), ".."))
+if _lbmpm_root not in _lbmpm_sys.path:
+    _lbmpm_sys.path.insert(0, _lbmpm_root)
+import hip_prelude
+from numba import jit, cuda
 
 import AcceleratedRKGPU2D as RKGPU2D
 from SimpleGeometryRK import defineGeometry
@@ -425,13 +430,13 @@ class RKColorGradientLBM():
             self.yDomain, self.xDomain = self.effectiveDomain.shape
             print('Now the size of domain is %g and %g' %(self.yDomain, self.xDomain))
         else:
-            self.isDomain = sp.empty([self.yDomain, self.xDomain], dtype = np.bool)
-            self.isSolid = sp.empty([self.yDomain, self.xDomain], dtype = np.bool)
+            self.isDomain = sp.empty([self.yDomain, self.xDomain], dtype = np.bool_)
+            self.isSolid = sp.empty([self.yDomain, self.xDomain], dtype = np.bool_)
             self.isDomain, self.isSolid = defineGeometry(self.xDomain, self.yDomain)
         if (self.imageExist == "'yes'"):
             self.originalXdim = self.xDomain
-            self.isDomain = sp.empty([self.yDomain, self.xDomain], dtype = np.bool)
-            self.isSolid = sp.empty([self.yDomain, self.xDomain], dtype = np.bool)
+            self.isDomain = sp.empty([self.yDomain, self.xDomain], dtype = np.bool_)
+            self.isSolid = sp.empty([self.yDomain, self.xDomain], dtype = np.bool_)
             self.isDomain[:, :] = 1; self.isSolid[:, :] = 0
             for i in sp.arange(self.yDomain):
                 for j in sp.arange(self.xDomain):
@@ -573,7 +578,7 @@ class RKColorGradientLBM():
 #            for i in sp.arange(self.xDomain):
 #                self.fluidPDFR[1, i], self.fluidPDFB[1, i] = self.__initializeFluidPDF(self.densityRhoRL, \
 #                              self.densityRhoBL, self.physicalVX[1, i], self.physicalVY[1, i])
-    @autojit
+    @jit
     def __initializeFluidPDF(self, RhoR, RhoB, velocityX, velocityY):
         tmpPDFR = np.empty(9, dtype = np.float64)
         tmpPDFB = np.empty(9, dtype = np.float64)
@@ -898,7 +903,7 @@ class RKColorGradientLBM():
 #        print(np.count_nonzero(self.nsY > 0))
 #        input()
                 
-    @autojit
+    @jit
     def convertOptTo2D(self):
         tmpIndex = 0
         for tmpPos in self.fluidNodes:

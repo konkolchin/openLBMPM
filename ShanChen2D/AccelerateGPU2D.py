@@ -8,6 +8,11 @@ import sys, os, math
 import numpy as np
 import scipy as sp
 
+import os as _lbmpm_os, sys as _lbmpm_sys
+_lbmpm_root = _lbmpm_os.path.abspath(_lbmpm_os.path.join(_lbmpm_os.path.dirname(__file__), ".."))
+if _lbmpm_root not in _lbmpm_sys.path:
+    _lbmpm_sys.path.insert(0, _lbmpm_root)
+import hip_prelude
 from numba import cuda, int64, float64
 #from accelerate import cuda as acuda
 #from accelerate import numba as anumba

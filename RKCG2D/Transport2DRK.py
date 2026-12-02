@@ -16,7 +16,12 @@ import matplotlib.pyplot as plt
 
 import tables as tb
 
-from numba import jit, autojit
+from numba import jit
+import os as _lbmpm_os, sys as _lbmpm_sys
+_lbmpm_root = _lbmpm_os.path.abspath(_lbmpm_os.path.join(_lbmpm_os.path.dirname(__file__), ".."))
+if _lbmpm_root not in _lbmpm_sys.path:
+    _lbmpm_sys.path.insert(0, _lbmpm_root)
+import hip_prelude
 from numba import cuda
 from SimpleGeometryRK import defineGeometry
 
@@ -43,10 +48,10 @@ class Transport2DRK(RKColorGradientLBM):
             RKColorGradientLBM.__init__(self, pathInFile)
         else:
             self.xDomainT = 100; self.yDomainT = 50
-            self.isDomain = np.ones([self.yDomainT, self.xDomainT], dtype = np.bool)
+            self.isDomain = np.ones([self.yDomainT, self.xDomainT], dtype = np.bool_)
             self.isDomain[0, :] = 0; self.isDomain[-1, :] = 0
             self.isDomain[:, 0] = 0; self.isDomain[:, -1] = 0
-            self.transportDomain = np.zeros([self.yDomainT, self.xDomainT], dtype = np.bool)
+            self.transportDomain = np.zeros([self.yDomainT, self.xDomainT], dtype = np.bool_)
             self.transportDomain[1:-1, 1:31] = 1
             self.transportDomain[1:-1, -31:-1] = 1
             self.velocityX = np.zeros([self.yDomainT, self.xDomainT], dtype = np.float64)
@@ -468,7 +473,7 @@ class Transport2DRK(RKColorGradientLBM):
                         self.tracerDistr[n, i, j, m] = self.tracerConc[n, i, j] * \
                                                     self.weightsCoeffTR[m]
                                         
-    @autojit
+    @jit
     def initialAreaForTransport(self, ):
         #Initialize the transport domain with the tracer concentration
         self.transportDomain = np.array(self.fluidsRhoR > 0.5)
@@ -502,7 +507,7 @@ class Transport2DRK(RKColorGradientLBM):
     """
     Calculate the sum on the new fluid nodes
     """
-    @autojit
+    @jit
     def sumNodesConcentration(self, listNodes):
         tmpSumConc = np.zeros(self.numTracers, dtype = np.float64)
         for i in np.arange(self.numTracers):
@@ -513,7 +518,7 @@ class Transport2DRK(RKColorGradientLBM):
     """
     Convert the array from 2D to 1D for porous media's structure
     """
-    @autojit
+    @jit
     def cal1DArrayForFluidDomain(self, blockNumX, blockNumY):
         tmpFluidNodes = np.empty(self.numVoidNodes, dtype = np.int64)
         
@@ -566,9 +571,9 @@ class Transport2DRK(RKColorGradientLBM):
     """
     Initialize the fluid domain for transport phenomena
     """
-    @autojit
+    @jit
     def initializeDomainforTransport(self, xPosition, yPosition):
-        tmpTransportDomain = np.zeros(self.numVoidNodes, dtype = np.bool)
+        tmpTransportDomain = np.zeros(self.numVoidNodes, dtype = np.bool_)
         tmpCountNodes = 0
         for i in np.arange(self.yDomainT):
             for j in np.arange(self.xDomainT):
@@ -581,9 +586,9 @@ class Transport2DRK(RKColorGradientLBM):
     """
     Convert transport domain to 1D array
     """
-    @autojit
+    @jit
     def convertTransportDomain1D(self, ):
-        tmpTransportDomain1D = np.zeros(self.numVoidNodes, dtype = np.bool)
+        tmpTransportDomain1D = np.zeros(self.numVoidNodes, dtype = np.bool_)
         tmpIndex = 0
         for i in np.arange(self.yDomainT):
             for j in np.arange(self.xDomainT):
@@ -596,7 +601,7 @@ class Transport2DRK(RKColorGradientLBM):
     """
     Convert 1D array of transport concentration to 1D
     """
-    @autojit
+    @jit
     def convert1DConcTo2D(self, fluidNodes):
         tmpLoc = 0
         for i in fluidNodes:

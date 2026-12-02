@@ -22,9 +22,14 @@ import matplotlib.pyplot as plt
 from matplotlib import colors
 import tables as tb
 
-from numba import jit, autojit
+from numba import jit
 #from numba import cuda, vectorize, guvectorize
 
+import os as _lbmpm_os, sys as _lbmpm_sys
+_lbmpm_root = _lbmpm_os.path.abspath(_lbmpm_os.path.join(_lbmpm_os.path.dirname(__file__), ".."))
+if _lbmpm_root not in _lbmpm_sys.path:
+    _lbmpm_sys.path.insert(0, _lbmpm_root)
+import hip_prelude
 from numba import cuda
 #from accelerate import cuda as acuda
 #from accelerate import numba as anumba
@@ -709,18 +714,18 @@ class ShanChenD2Q9(BasicD2Q9):
             self.ny, self.nx = self.effectiveDomain.shape
             print('Now the size of domain is %g and %g' %(self.ny, self.nx))
         else:
-            self.isDomain = sp.empty([self.ny, self.nx], dtype = np.bool)
-            self.isSolid = sp.empty([self.ny, self.nx], dtype = np.bool)
+            self.isDomain = sp.empty([self.ny, self.nx], dtype = np.bool_)
+            self.isSolid = sp.empty([self.ny, self.nx], dtype = np.bool_)
             self.isDomain, self.isSolid = defineGeometry(self.nx, self.ny)
         if (self.PictureExistance == "'yes'"):
             self.originalXdim = self.nx
-            self.isDomain = sp.empty([self.ny, self.nx], dtype = np.bool)
-            self.isSolid = sp.empty([self.ny, self.nx], dtype = np.bool)
+            self.isDomain = sp.empty([self.ny, self.nx], dtype = np.bool_)
+            self.isSolid = sp.empty([self.ny, self.nx], dtype = np.bool_)
             #define the boundary position
             if (self.isCycles == "'yes'"):
                 self.isBoundaryFluid2 = sp.empty([self.ny, self.nx], \
-                                        dtype = np.bool)
-#            self.isFluidBoundary = sp.empty([self.ny, self.nx], dtype = np.bool)
+                                        dtype = np.bool_)
+#            self.isFluidBoundary = sp.empty([self.ny, self.nx], dtype = np.bool_)
             self.isDomain[:, :] = 1; self.isSolid[:, :] = 0
             for i in sp.arange(self.ny):
                 for j in sp.arange(self.nx):
@@ -954,7 +959,7 @@ class ShanChenD2Q9(BasicD2Q9):
                               self.physicalVY)
         dataFile.close()
 
-    @autojit
+    @jit
     def convertOptTo2D(self):
         tmpIndex = 0
         for tmpPos in self.fluidNodes:

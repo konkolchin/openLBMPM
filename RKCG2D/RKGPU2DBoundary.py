@@ -3,6 +3,13 @@ File includes the boundaries for the inlet and outlet of the domain, except boun
 half bounce-back boundary condition is included in the streaming step.
 """
 
+import os as _lbmpm_os, sys as _lbmpm_sys
+_lbmpm_root = _lbmpm_os.path.abspath(_lbmpm_os.path.join(_lbmpm_os.path.dirname(__file__), ".."))
+if _lbmpm_root not in _lbmpm_sys.path:
+    _lbmpm_sys.path.insert(0, _lbmpm_root)
+import hip_prelude
+from numba import cuda
+
 """
 Calculate Neumann boundary condition with Zou-He method
 """
