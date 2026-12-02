@@ -1,3 +1,27 @@
+# HIP path
+
+This fork runs the existing Numba CUDA kernels on AMD GPUs. `LBMPM_USE_HIP=1` selects [numba-hip](https://github.com/ROCm/hip-python) before those kernels import `numba.cuda`. Unset, the import stays on NVIDIA Numba CUDA. The kernel bodies are unchanged. Lattice Boltzmann here is explicit collision and streaming, so AMGCL is not used.
+
+numba-hip 0.2.1 is built against ROCm 10. Install that ROCm into the same virtual environment. The system ROCm install is left as it is.
+
+```bash
+python3 -m venv openlbmpm-hip
+source openlbmpm-hip/bin/activate
+pip install numpy scipy matplotlib tables numba-hip
+pip install --index-url https://stable.repo.amd.com/rocm/whl-next/ \
+    "rocm[libraries,device-gfx1100]==10.0.0"
+export LBMPM_USE_HIP=1
+python run_shanchen.py
+```
+
+`run_shanchen.py` drives the 2-D Shan-Chen model on a 32×32 grid for 40 steps. On an RX 7900 XTX the density field was finite, with peak 1.0010110211313428. The same shot under stock Numba CUDA on an RTX 4080 produced the same density field: the maximum absolute difference is 0, inside 1% of the larger peak.
+
+`main.py` imports `ShanChenD3Q19`, `Transport2D`, and `RKColorGradientD3Q19`, and the color-gradient modules import `SimpleGeometryRK`. Those files are not in the tree. The closed GPU model is 2-D Shan-Chen.
+
+Upstream is [PorousMediaSimulation/openLBMPM](https://github.com/PorousMediaSimulation/openLBMPM). That repository has no license file.
+
+For questions, write to konkolchin@luxoft.com.
+
 # OpenLBMPM (In development)
 OpenLBMPM is an open source lattice Boltzmann method (LBM) package for multicomponent and multiphase (MCMP) flow and transport in porous media. Currently, it includes Shan-Chen method and color gradient method for MCMP system. The transport part does not include any chemical reactions and phase change, but they will be added later. 
 

@@ -15,6 +15,10 @@ from timeit import default_timer as timer
 import numpy as np
 import scipy as sp
 import scipy.linalg as slin
+# The model calls these NumPy constructors on the scipy module.
+for _name in ("empty", "ones", "zeros", "arange", "sqrt", "sum", "power"):
+    if not hasattr(sp, _name):
+        setattr(sp, _name, getattr(np, _name))
 import scipy.ndimage as sciimage
 import matplotlib
 matplotlib.use('Agg')
@@ -702,7 +706,7 @@ class ShanChenD2Q9(BasicD2Q9):
 #        self.optFluidPDF = devicePDF.copy_to_host()
 #        self.optFluidRho = deviceRho.copy_to_host()
         
-    @jit
+    @jit(forceobj=True)
     def initializeDomainBorder(self):
         """
         define the wall position in 2D domain
@@ -959,7 +963,7 @@ class ShanChenD2Q9(BasicD2Q9):
                               self.physicalVY)
         dataFile.close()
 
-    @jit
+    @jit(forceobj=True)
     def convertOptTo2D(self):
         tmpIndex = 0
         for tmpPos in self.fluidNodes:

@@ -12,7 +12,11 @@ import configparser
 
 import numpy as np
 import scipy as sp
-import scipy.linalg as slin 
+import scipy.linalg as slin
+# The model calls these NumPy constructors on the scipy module.
+for _name in ("empty", "ones", "zeros", "arange", "sqrt", "sum", "power"):
+    if not hasattr(sp, _name):
+        setattr(sp, _name, getattr(np, _name)) 
 import matplotlib.pyplot as plt
 
 from numba import jit
@@ -141,7 +145,7 @@ class BasicD2Q9:
     use perturbation function to give distribution function f_n the initial 
     condition:
     """
-    @jit
+    @jit(forceobj=True)
     def __initializeDomainCondition(self):
         """
         Initialize the distribution function value in the domain
@@ -153,7 +157,7 @@ class BasicD2Q9:
         self.velocityX[:, :] = self.initialVXLB
         self.velocityY[:, :] = self.initialVYLB
     
-    @jit
+    @jit(forceobj=True)
     def __initializeSolidPosition(self):
         """
         Define the solid phase position and domain size
@@ -168,7 +172,7 @@ class BasicD2Q9:
         self.isWall[:, :] = False
         self.isWall[self.yDomain[0], :] = True; self.isWall[self.yDomain[-1], :] = True
         
-    @jit                
+    @jit(forceobj=True)                
     def __calMacroscopicParameters(self, ):
         """
         Update the density of each lattice and velocity by:
@@ -181,7 +185,7 @@ class BasicD2Q9:
         self.velocityY[i, j] = sp.sum(self.particleDisFunc[:, i, j] \
                         * self.microVelocity[:, 1]) / self.rho[i, j]
 
-    @jit
+    @jit(forceobj=True)
     def __calEquilibriumDisFunc(self):
         """
         Compute the equilibrium distribution function in each direction of each 
@@ -199,7 +203,7 @@ class BasicD2Q9:
                             velocityAtLattice), 2.0)) + coeff3 * np.dot(velocityAtLattice, \
                             velocityAtLattice))
                             
-    @jit
+    @jit(forceobj=True)
     def calEquilibriumDisFuncLoc(self, macroDensity, macroVelocity):
         coeff1 = 3.0; coeff2 = 9./2.; coeff3 = -3./2.0
         tmpEquilibrium = np.ones(9, dtype = 'float64')
@@ -210,7 +214,7 @@ class BasicD2Q9:
                     2.0)) + coeff3 * np.dot(macroVelocity, macroVelocity))
         return tmpEquilibrium
     
-    @jit
+    @jit(forceobj=True)
     def __calCollisionProcess(self):
         """
         Compute the collision step
@@ -223,7 +227,7 @@ class BasicD2Q9:
                 self.tau
         return tempCollision
 
-    @jit
+    @jit(forceobj=True)
     def __bounceBackBC(self, tempCollision):
         """
         bounce-back boundary condition
@@ -234,7 +238,7 @@ class BasicD2Q9:
                                             self.isWall]
         return temCollision
 
-    @jit
+    @jit(forceobj=True)
     def __calStreamingProcess(self, tempParticleDisFunc):
         """
         Streaming step for each lattice
@@ -245,7 +249,7 @@ class BasicD2Q9:
                                             axis = 0), self.microVelocity[i, 0],\
                                             axis = 1)
         
-    @jit
+    @jit(forceobj=True)
     def __calMRTMoments(self):
         """
         Transforming the distribution functions f to moments m 
@@ -257,7 +261,7 @@ class BasicD2Q9:
                                     self.particleDisFunc[:, i, j])
         return tempMoments
     
-    @jit
+    @jit(forceobj=True)
     def __calMRTMomentEquilbira(self):
         """
         Transforming the equilibrium distribution to equilibria in the moment space
@@ -269,7 +273,7 @@ class BasicD2Q9:
                                                 self.equilibriumDisFunc[:, i, j])
         return tempMomentsEquilibra
     
-    @jit
+    @jit(forceobj=True)
     def __calMRTCollision(self, moments, equilibria):
         """
         Calculate the collision in moment space
@@ -282,7 +286,7 @@ class BasicD2Q9:
                                         (moments[i, :, :] - equilibria[i, :, :]))
         return tempMRTCollision
     
-    @jit
+    @jit(forceobj=True)
     def __calPostParticleDisFunc(self, momentsCollision):
         """
         Transforming the post-collision moments m' back to the post collision 
